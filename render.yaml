@@ -1,0 +1,52 @@
+# =============================================================================
+# Render Blueprint — DEMO / LIGHTWEIGHT HOSTING ONLY
+# =============================================================================
+# Free-tier Render web services are severely constrained (checked Dec 2026):
+#   - 512 MB RAM / 0.1 CPU (FFmpeg transcoding or concurrent jobs will OOM)
+#   - 5 GB/month outbound bandwidth on Hobby ($0.15/GB overage)
+#   - No persistent disk (local files vanish on restart/redeploy)
+#   - Spins down after 15 minutes idle (~60s cold start)
+#
+# Use this blueprint ONLY as a lightweight metadata/small-file demo backend.
+# For 1 GB / 5 GB / 10 GB downloads, FFmpeg remuxing, or cookies.txt support,
+# run the local companion (scripts/install-companion.sh) or Docker Compose.
+# =============================================================================
+
+services:
+  - type: web
+    name: universal-videodownloader-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: MODE
+        value: cloud
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "8787"
+      - key: REQUIRE_PAIRING
+        value: "false"
+      - key: ALLOW_COOKIES
+        value: "false"
+      - key: ALLOW_LOCAL_URLS
+        value: "false"
+      - key: DOWNLOAD_DIR
+        value: /tmp/uvd/downloads
+      - key: STATE_DIR
+        value: /tmp/uvd/state
+      - key: MAX_FILE_BYTES
+        value: "104857600" # 100 MiB demo cap (5 GB/mo egress limit!)
+      - key: MAX_DIRECT_STREAM_BYTES
+        value: "52428800" # 50 MiB direct stream cap
+      - key: MAX_CONCURRENT_JOBS
+        value: "1"
+      - key: RATE_LIMIT_PER_MIN
+        value: "20"
+      - key: ALLOWED_ORIGINS
+        sync: false # Set to your exact Cloudflare Pages / PWA origin
+      - key: RUST_LOG
+        value: info

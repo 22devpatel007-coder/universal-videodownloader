@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Universal Video Downloader — Settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="page-header">
+        <div class="brand">
+          <img src="icons/icon-48.png" alt="" width="34" height="34" class="brand-icon" />
+          <div>
+            <h1>Universal Video Downloader</h1>
+            <p class="subtitle">Companion extension configuration &amp; privacy controls</p>
+          </div>
+        </div>
+        <span class="version-pill" id="ext-version">v1.0.0</span>
+      </header>
+
+      <!-- Extension ID -->
+      <section class="card" aria-labelledby="heading-ext-id">
+        <div class="card-header">
+          <h2 id="heading-ext-id">Extension ID</h2>
+          <p class="card-desc">
+            Add <code>chrome-extension://&lt;id&gt;</code> to your backend's
+            <code>ALLOWED_EXTENSION_IDS</code> environment variable to allow companion requests.
+          </p>
+        </div>
+        <div class="id-row">
+          <input
+            type="text"
+            id="extension-id"
+            class="input mono"
+            readonly
+            aria-label="Extension ID"
+          />
+          <button type="button" id="btn-copy-id" class="btn btn-secondary">Copy ID</button>
+        </div>
+        <p id="origin-preview" class="hint mono-hint"></p>
+      </section>
+
+      <!-- Connection -->
+      <section class="card" aria-labelledby="heading-connection">
+        <div class="card-header">
+          <h2 id="heading-connection">Backend &amp; PWA Connection</h2>
+          <p class="card-desc">
+            Choose where downloads are sent. Local mode connects to your machine on port 8787.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="backend-mode">Backend Mode</label>
+          <select id="backend-mode" class="input">
+            <option value="local">Local (http://127.0.0.1:8787)</option>
+            <option value="cloud">Cloud / Self-Hosted (HTTPS)</option>
+            <option value="custom">Custom URL</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="backend-url">Backend URL</label>
+          <input
+            type="url"
+            id="backend-url"
+            class="input mono"
+            placeholder="http://127.0.0.1:8787"
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <p id="backend-url-feedback" class="field-feedback hidden"></p>
+        </div>
+
+        <div class="field">
+          <label for="pwa-url">PWA URL</label>
+          <input
+            type="url"
+            id="pwa-url"
+            class="input mono"
+            placeholder="https://universal-videodownloader.pages.dev"
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <p class="hint">
+            Handoffs always pass the target URL inside the hash fragment (<code>#url=…&amp;source=extension</code>), never in the query string.
+          </p>
+          <p id="pwa-url-feedback" class="field-feedback hidden"></p>
+        </div>
+
+        <div class="inline-actions">
+          <button type="button" id="btn-test-connection" class="btn btn-secondary">
+            Test Connection
+          </button>
+          <div id="connection-status" class="status-badge hidden" role="status"></div>
+        </div>
+      </section>
+
+      <!-- Pairing & Token -->
+      <section class="card" aria-labelledby="heading-pairing">
+        <div class="card-header">
+          <h2 id="heading-pairing">Pairing &amp; Companion Token</h2>
+          <p class="card-desc">
+            Exchange a one-time 6-digit pairing code from your backend or paste a token directly.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="pairing-code">6-Digit Pairing Code</label>
+          <div class="input-with-btn">
+            <input
+              type="text"
+              id="pairing-code"
+              class="input mono"
+              inputmode="numeric"
+              maxlength="7"
+              placeholder="123456"
+              autocomplete="off"
+            />
+            <button type="button" id="btn-pair" class="btn btn-accent">Pair</button>
+          </div>
+          <p id="pair-feedback" class="field-feedback hidden"></p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label for="pairing-token">Manual Pairing Token</label>
+          <div class="input-with-btn">
+            <input
+              type="password"
+              id="pairing-token"
+              class="input mono"
+              placeholder="Paste X-Companion-Token value"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" id="btn-toggle-token" class="btn btn-ghost">Show</button>
+            <button type="button" id="btn-clear-token" class="btn btn-ghost">Clear</button>
+          </div>
+          <p class="hint">Stored in <code>chrome.storage.local</code> on this device by default.</p>
+        </div>
+
+        <label class="toggle-row" for="remember-token-sync">
+          <div class="toggle-copy">
+            <span class="toggle-title">Remember token in Chrome Sync</span>
+            <span class="toggle-sub">Sync the pairing token across your signed-in Chrome profiles.</span>
+          </div>
+          <input type="checkbox" id="remember-token-sync" class="switch" />
+        </label>
+
+        <div id="sync-warning" class="warning-banner hidden" role="note">
+          <strong>Security warning:</strong> Enabling sync stores your companion pairing token in
+          your Google account's Chrome Sync storage. Keep this off on shared or managed devices.
+        </div>
+      </section>
+
+      <!-- Preferences & Privacy -->
+      <section class="card" aria-labelledby="heading-prefs">
+        <div class="card-header">
+          <h2 id="heading-prefs">Preferences &amp; Privacy</h2>
+          <p class="card-desc">
+            Control default download behavior, store-policy filtering, and passive stream detection.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="default-quality">Default Quality</label>
+            <select id="default-quality" class="input">
+              <option value="best">Best available</option>
+              <option value="2160p">2160p (4K)</option>
+              <option value="1440p">1440p (2K)</option>
+              <option value="1080p">1080p (Full HD)</option>
+              <option value="720p">720p (HD)</option>
+              <option value="480p">480p (SD)</option>
+              <option value="audio">Audio only</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="preferred-action">Preferred Action</label>
+            <select id="preferred-action" class="input">
+              <option value="handoff-pwa">Open in PWA (handoff-pwa)</option>
+              <option value="direct-api">Send directly to Backend (direct-api)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <label class="toggle-row" for="cws-safe-mode">
+          <div class="toggle-copy">
+            <span class="toggle-title">CWS-Safe Mode</span>
+            <span class="toggle-sub">
+              Exclude YouTube domains from popup actions, context menus, and stream sniffing.
+            </span>
+          </div>
+          <input type="checkbox" id="cws-safe-mode" class="switch" />
+        </label>
+
+        <label class="toggle-row" for="sniffer-enabled">
+          <div class="toggle-copy">
+            <span class="toggle-title">Automatic Stream Sniffer</span>
+            <span class="toggle-sub">
+              Passively detect HLS, DASH, MP4, and audio streams (read-only, strictly ignores DRM).
+              Requires optional host permission.
+            </span>
+          </div>
+          <input type="checkbox" id="sniffer-enabled" class="switch" />
+        </label>
+        <p id="sniffer-perm-note" class="hint"></p>
+      </section>
+
+      <!-- Footer actions -->
+      <footer class="save-bar">
+        <button type="button" id="btn-reset" class="btn btn-ghost">Reset Defaults</button>
+        <div class="save-right">
+          <span id="save-status" class="save-status" role="status" aria-live="polite"></span>
+          <button type="button" id="btn-save" class="btn btn-primary">Save Settings</button>
+        </div>
+      </footer>
+    </main>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
