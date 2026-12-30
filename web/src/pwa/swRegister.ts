@@ -18,9 +18,11 @@ export function registerServiceWorker(handlers: SwUpdateHandlers): () => void {
 
   let registrationRef: ServiceWorkerRegistration | null = null;
   let refreshing = false;
+  const hadController = Boolean(navigator.serviceWorker.controller);
 
   const onControllerChange = () => {
-    if (refreshing) return;
+    // Only reload when replacing an existing controller (update), never on first-ever claim()
+    if (!hadController || refreshing) return;
     refreshing = true;
     window.location.reload();
   };
