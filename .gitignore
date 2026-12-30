@@ -1,0 +1,52 @@
+# Rust build artifacts
+backend/target/
+target/
+**/*.rs.bk
+
+# Node / Web build artifacts
+node_modules/
+web/node_modules/
+web/dist/
+web/dist-ssr/
+web/.vite/
+extension/dist/
+*.tsbuildinfo
+
+# Local environment & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+pairing.token
+*.pairing.token
+cookies.txt
+cookies*.txt
+*.cookies
+*.pem
+*.key
+
+# Runtime data, downloads & temp files
+data/
+downloads/
+state/
+tmp/
+*.part
+*.ytdl
+*.meta.json
+*.aria2
+*.temp
+*.tmp
+
+# Python virtualenvs & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Logs & OS/editor clutter
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

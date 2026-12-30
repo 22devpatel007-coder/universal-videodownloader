@@ -1,0 +1,82 @@
+name: Docker Build
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "docker/**"
+      - "backend/**"
+      - ".github/workflows/docker.yml"
+  pull_request:
+    paths:
+      - "docker/**"
+      - "backend/**"
+      - ".github/workflows/docker.yml"
+  schedule:
+    # Weekly baseline build to verify fresh yt-dlp[default,curl-cffi] installs cleanly.
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-smoke:
+    name: Build & Smoke Test Container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          load: true
+          tags: universal-videodownloader:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify runtime binaries and zero aria2c
+        run: |
+          docker run --rm --entrypoint bash universal-videodownloader:ci -euo pipefail -c '
+            echo "yt-dlp: $(yt-dlp --version)"
+            echo "deno:   $(deno --version | head -n 1)"
+            echo "ffmpeg: $(ffmpeg -version | head -n 1)"
+            if command -v aria2c >/dev/null 2>&1; then
+              echo "ERROR: aria2c must not be installed in runtime image" >&2
+              exit 1
+            fi
+            echo "OK: aria2c absent"
+          '
+
+      - name: Start hardened container and run smoke test
+        run: |
+          docker run -d --name uvd-ci \
+            --read-only \
+            --cap-drop ALL \
+            --security-opt no-new-privileges:true \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=256m,uid=10001,gid=10001,mode=0700 \
+            -p 127.0.0.1:8787:8787 \
+            -e MODE=cloud \
+            -e REQUIRE_PAIRING=false \
+            -e ALLOW_COOKIES=false \
+            -e ALLOW_LOCAL_URLS=false \
+            universal-videodownloader:ci
+
+          trap 'docker logs uvd-ci || true; docker rm -f uvd-ci || true' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8787/api/health >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+
+          BASE_URL=http://127.0.0.1:8787 bash scripts/smoke-test.sh

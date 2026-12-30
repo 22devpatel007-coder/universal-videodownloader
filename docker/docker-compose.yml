@@ -1,0 +1,100 @@
+# =============================================================================
+# universal-videodownloader — Docker Compose
+# =============================================================================
+# Default (hardened public/cloud demo mode):
+#   docker compose -f docker/docker-compose.yml up --build
+#
+# Local companion mode (loopback 127.0.0.1:8787, persistent downloads & state):
+#   docker compose -f docker/docker-compose.yml --profile local up --build uvd-local
+# =============================================================================
+
+services:
+  # Hardened cloud/demo service (enabled by default).
+  uvd-cloud:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: universal-videodownloader:latest
+    container_name: uvd-cloud
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "${UVD_CLOUD_BIND:-0.0.0.0}:${PORT:-8787}:8787"
+    environment:
+      MODE: cloud
+      HOST: 0.0.0.0
+      PORT: "8787"
+      REQUIRE_PAIRING: "${REQUIRE_PAIRING:-false}"
+      ALLOW_COOKIES: "false"
+      ALLOW_LOCAL_URLS: "false"
+      DOWNLOAD_DIR: /tmp/uvd/downloads
+      STATE_DIR: /tmp/uvd/state
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-http://localhost:5173}"
+      ALLOWED_EXTENSION_IDS: "${ALLOWED_EXTENSION_IDS:-}"
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS:-}"
+      MAX_FILE_BYTES: "${MAX_FILE_BYTES:-536870912}"
+      MAX_DIRECT_STREAM_BYTES: "${MAX_DIRECT_STREAM_BYTES:-104857600}"
+      MAX_CONCURRENT_JOBS: "${MAX_CONCURRENT_JOBS:-1}"
+      RATE_LIMIT_PER_MIN: "${RATE_LIMIT_PER_MIN:-30}"
+      RUST_LOG: "${RUST_LOG:-info}"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=1g,uid=10001,gid=10001,mode=0700
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8787/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # Personal local companion (loopback-only, persistent volumes for 1-10 GB files).
+  uvd-local:
+    profiles: ["local"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: universal-videodownloader:latest
+    container_name: uvd-local
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:${PORT:-8787}:8787"
+    environment:
+      MODE: local
+      HOST: 0.0.0.0 # Bound to host 127.0.0.1 via ports mapping above
+      PORT: "8787"
+      COMPANION_TOKEN: "${COMPANION_TOKEN:-}"
+      REQUIRE_PAIRING: "${REQUIRE_PAIRING:-true}"
+      ALLOW_COOKIES: "${ALLOW_COOKIES:-true}"
+      ALLOW_LOCAL_URLS: "${ALLOW_LOCAL_URLS:-false}"
+      DOWNLOAD_DIR: /data/downloads
+      STATE_DIR: /data/state
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}"
+      ALLOWED_EXTENSION_IDS: "${ALLOWED_EXTENSION_IDS:-}"
+      MAX_FILE_BYTES: "${MAX_FILE_BYTES:-10737418240}"
+      MAX_DIRECT_STREAM_BYTES: "${MAX_DIRECT_STREAM_BYTES:-2147483648}"
+      MAX_CONCURRENT_JOBS: "${MAX_CONCURRENT_JOBS:-2}"
+      RATE_LIMIT_PER_MIN: "${RATE_LIMIT_PER_MIN:-120}"
+      RUST_LOG: "${RUST_LOG:-info}"
+    volumes:
+      - uvd-downloads:/data/downloads
+      - uvd-state:/data/state
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=512m,uid=10001,gid=10001,mode=0700
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8787/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  uvd-downloads:
+  uvd-state:
