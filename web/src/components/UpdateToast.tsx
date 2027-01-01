@@ -1,4 +1,4 @@
-import { IconRefresh, IconX } from './Icons';
+import { IconX } from './Icons';
 
 interface UpdateToastProps {
   onApply: () => void;
@@ -8,14 +8,13 @@ interface UpdateToastProps {
 export function UpdateToast({ onApply, onDismiss }: UpdateToastProps) {
   return (
     <div className="update-toast" role="status" aria-live="polite">
-      <span>A new version of Universal VD is ready.</span>
+      <span>Update ready</span>
       <button type="button" className="btn btn-primary btn-sm" onClick={onApply}>
-        <IconRefresh size={14} />
-        Update
+        Reload
       </button>
       <button
         type="button"
-        className="btn btn-ghost btn-sm btn-icon"
+        className="icon-btn"
         onClick={onDismiss}
         aria-label="Dismiss update notification"
       >

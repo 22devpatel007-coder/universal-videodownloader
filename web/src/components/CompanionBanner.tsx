@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import type { LnaPermissionState } from '../pwa/lna';
-import { IconAlertTriangle, IconCpu, IconKey, IconRefresh, IconSettings } from './Icons';
 
 interface CompanionBannerProps {
   lnaState: LnaPermissionState;
@@ -27,12 +26,7 @@ export function CompanionBanner({
 }: CompanionBannerProps) {
   const [code, setCode] = useState('');
 
-  if (!isLocalMode) {
-    return null;
-  }
-
-  // Case 1: Connected and paired — no banner clutter!
-  if (connectionState === 'connected') {
+  if (!isLocalMode || connectionState === 'connected') {
     return null;
   }
 
@@ -44,35 +38,27 @@ export function CompanionBanner({
     setCode('');
   };
 
-  // Case 2: Browser denied Local Network Access
+  // Browser denied Local Network Access
   if (lnaState === 'denied') {
     return (
-      <section className="banner warning" aria-label="Local Network Access blocked">
-        <div className="banner-row">
-          <div className="banner-icon">
-            <IconAlertTriangle size={18} />
-          </div>
-          <div className="banner-body">
-            <h2 className="banner-title">
-              Local access blocked
-              <span className="badge badge-amber">Denied</span>
-            </h2>
-            <p className="banner-desc">
-              Allow <code className="mono">127.0.0.1:8787</code> in site settings.
-            </p>
-          </div>
+      <section className="companion-strip" aria-label="Local Network Access blocked">
+        <div className="companion-copy">
+          <h2 className="companion-title">Local access blocked</h2>
+          <p className="companion-desc">
+            Denied <span className="meta-dot" aria-hidden="true">·</span> Allow{' '}
+            <code className="mono">127.0.0.1:8787</code> in site settings.
+          </p>
         </div>
-        <div className="banner-actions">
+        <div className="companion-actions">
           <button
             type="button"
             className="btn btn-primary btn-sm"
             onClick={onConnectLocal}
             disabled={isProbing}
           >
-            <IconRefresh size={14} />
             {isProbing ? 'Checking…' : 'Re-check'}
           </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onSwitchToCloud}>
+          <button type="button" className="btn btn-text btn-sm" onClick={onSwitchToCloud}>
             Use Cloud
           </button>
         </div>
@@ -80,72 +66,54 @@ export function CompanionBanner({
     );
   }
 
-  // Case 3: Companion reachable, requires pairing token / 6-digit code
+  // Companion reachable, requires pairing code
   if (connectionState === 'unpaired') {
     return (
-      <section className="banner info" aria-label="Pair Local Companion">
-        <div className="banner-row">
-          <div className="banner-icon">
-            <IconKey size={18} />
-          </div>
-          <div className="banner-body">
-            <h2 className="banner-title">Pair browser</h2>
-            <p className="banner-desc">Enter 6-digit terminal code.</p>
-            <form className="inline-pair-form" onSubmit={(e) => void handlePairSubmit(e)}>
-              <label htmlFor="banner-pair-code" className="sr-only">
-                6-digit pairing code
-              </label>
-              <input
-                id="banner-pair-code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder="6-digit code"
-                maxLength={12}
-                className="inline-pair-input mono"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-              />
-              <button
-                type="submit"
-                className="btn btn-primary btn-sm"
-                disabled={pairingBusy || !code.trim()}
-              >
-                {pairingBusy ? 'Pairing…' : 'Pair Browser'}
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={onOpenSettings}
-              >
-                Token
-              </button>
-            </form>
-          </div>
+      <section className="companion-strip" aria-label="Pair Local Companion">
+        <div className="companion-copy">
+          <h2 className="companion-title">Pair browser</h2>
+          <p className="companion-desc">Enter the 6-digit terminal code.</p>
         </div>
+        <form className="inline-pair-form" onSubmit={(e) => void handlePairSubmit(e)}>
+          <label htmlFor="banner-pair-code" className="sr-only">
+            6-digit pairing code
+          </label>
+          <input
+            id="banner-pair-code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            placeholder="000000"
+            maxLength={12}
+            className="underline-input pair-code-input mono tabular"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+          <button
+            type="submit"
+            className="btn btn-primary btn-sm"
+            disabled={pairingBusy || !code.trim()}
+          >
+            {pairingBusy ? 'Pairing…' : 'Pair Browser'}
+          </button>
+          <button type="button" className="btn btn-text btn-sm" onClick={onOpenSettings}>
+            Token
+          </button>
+        </form>
       </section>
     );
   }
 
-  // Case 4: LNA permission is 'prompt' (never auto-probed on load!) or idle/offline
+  // Idle / prompt / offline
   return (
-    <section className="banner info" aria-label="Local Companion onboarding">
-      <div className="banner-row">
-        <div className="banner-icon">
-          <IconCpu size={18} />
-        </div>
-        <div className="banner-body">
-          <h2 className="banner-title">
-            {connectionState === 'offline' ? 'Local engine offline' : 'Connect local engine'}
-          </h2>
-          <p className="banner-desc">
-            {connectionState === 'offline'
-              ? 'Start engine on 127.0.0.1:8787.'
-              : 'Allow access to 127.0.0.1:8787.'}
-          </p>
-        </div>
+    <section className="companion-strip" aria-label="Local Companion onboarding">
+      <div className="companion-copy">
+        <h2 className="companion-title">
+          {connectionState === 'offline' ? 'Local engine offline' : 'Connect local engine'}
+        </h2>
+        <p className="companion-desc mono">127.0.0.1:8787</p>
       </div>
-      <div className="banner-actions">
+      <div className="companion-actions">
         <button
           type="button"
           id="connect-companion-btn"
@@ -159,14 +127,10 @@ export function CompanionBanner({
               Connecting…
             </>
           ) : (
-            <>
-              <IconCpu size={15} />
-              Connect Companion
-            </>
+            'Connect Companion'
           )}
         </button>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenSettings}>
-          <IconSettings size={14} />
+        <button type="button" className="btn btn-text btn-sm" onClick={onOpenSettings}>
           Settings
         </button>
       </div>

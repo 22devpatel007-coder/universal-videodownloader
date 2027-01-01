@@ -20,35 +20,25 @@ function base(size = 18, props: IconProps = {}) {
 }
 
 export const BrandMark = (p: IconProps) => {
-  const { size = 32, ...rest } = p;
+  const { size = 24, ...rest } = p;
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
       {...rest}
     >
-      <rect
-        x="1"
-        y="1"
-        width="30"
-        height="30"
-        rx="7"
-        fill="#050505"
-        stroke="#3d3d3d"
-        strokeWidth="1.5"
-      />
-      <path d="M16 7.5v11.2" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M12 4.5v10" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" />
       <path
-        d="M10.75 14 16 19.25 21.25 14"
+        d="M7.5 10.5 12 15l4.5-4.5"
         stroke="#ffffff"
-        strokeWidth="2.5"
+        strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M9 23.25h14" stroke="#a3a3a3" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M6 19h12" stroke="#a3a3a3" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 };

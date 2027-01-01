@@ -51,7 +51,7 @@ export function InstallButton() {
   if (snapshot.state === 'installed-detected') {
     return (
       <span
-        className="installed-pill"
+        className="installed-inline"
         title="App is installed on this device"
         aria-label="Universal Video Downloader is installed"
       >
@@ -67,13 +67,13 @@ export function InstallButton() {
       <button
         type="button"
         id="install-pwa-btn"
-        className="btn btn-accent-soft btn-sm"
+        className="btn btn-ghost btn-sm"
         onClick={() => {
           void installController.promptInstall();
         }}
         data-install-element-supported={snapshot.supportsHtmlInstallElement ? 'true' : 'false'}
       >
-        <IconDownload size={15} />
+        <IconDownload size={14} />
         Install App
       </button>
     );
@@ -85,10 +85,10 @@ export function InstallButton() {
       <button
         type="button"
         id="install-ios-btn"
-        className="btn btn-secondary btn-sm"
+        className="btn btn-ghost btn-sm"
         onClick={() => setShowIosGuide(true)}
       >
-        <IconSmartphone size={15} />
+        <IconSmartphone size={14} />
         Add to Home
       </button>
 
@@ -110,7 +110,7 @@ export function InstallButton() {
               <button
                 ref={closeBtnRef}
                 type="button"
-                className="btn btn-ghost btn-sm btn-icon"
+                className="icon-btn"
                 onClick={() => setShowIosGuide(false)}
                 aria-label="Close install instructions"
               >
@@ -118,26 +118,24 @@ export function InstallButton() {
               </button>
             </div>
             <div className="modal-body">
-              <p className="banner-desc modal-intro">
-                Safari does not show an automatic install prompt. You can add Universal Video
-                Downloader directly to your Home Screen in 3 quick steps:
+              <p className="modal-intro">
+                Safari does not show an automatic install prompt. Add Universal Video Downloader to
+                your Home Screen in three steps:
               </p>
               <ol className="step-list">
                 <li>
-                  Tap the{' '}
+                  Tap{' '}
                   <strong className="text-primary inline-icon-label">
                     <IconShare size={14} />
                     Share
                   </strong>{' '}
-                  button in Safari’s toolbar.
+                  in Safari’s toolbar.
                 </li>
                 <li>
-                  Scroll down and select{' '}
-                  <strong className="text-primary">Add to Home Screen</strong>.
+                  Select <strong className="text-primary">Add to Home Screen</strong>.
                 </li>
                 <li>
-                  Tap <strong className="text-primary">Add</strong> in the top corner. It will
-                  launch as a clean standalone app.
+                  Tap <strong className="text-primary">Add</strong> in the top corner.
                 </li>
               </ol>
             </div>

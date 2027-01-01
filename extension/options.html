@@ -10,20 +10,35 @@
     <main class="container">
       <header class="page-header">
         <div class="brand">
-          <img src="icons/icon-48.png" alt="" width="34" height="34" class="brand-icon" />
+          <svg
+            class="brand-icon"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 4v11"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="5" y1="20" x2="19" y2="20"></line>
+          </svg>
           <div>
             <h1>Universal Video Downloader</h1>
             <p class="subtitle">Extension settings &amp; privacy</p>
           </div>
         </div>
-        <span class="version-pill" id="ext-version">v1.0.0</span>
+        <span class="version-label" id="ext-version">v1.0.0</span>
       </header>
 
       <!-- Extension ID -->
-      <section class="card" aria-labelledby="heading-ext-id">
-        <div class="card-header">
+      <section class="section" aria-labelledby="heading-ext-id">
+        <div class="section-header">
           <h2 id="heading-ext-id">Extension ID</h2>
-          <p class="card-desc">
+          <p class="section-desc">
             Add <code>chrome-extension://&lt;id&gt;</code> to <code>ALLOWED_EXTENSION_IDS</code>.
           </p>
         </div>
@@ -41,10 +56,10 @@
       </section>
 
       <!-- Connection -->
-      <section class="card" aria-labelledby="heading-connection">
-        <div class="card-header">
+      <section class="section" aria-labelledby="heading-connection">
+        <div class="section-header">
           <h2 id="heading-connection">Connection</h2>
-          <p class="card-desc">
+          <p class="section-desc">
             Local mode connects on port 8787.
           </p>
         </div>
@@ -91,15 +106,15 @@
           <button type="button" id="btn-test-connection" class="btn btn-secondary">
             Test Connection
           </button>
-          <div id="connection-status" class="status-badge hidden" role="status"></div>
+          <div id="connection-status" class="status-inline hidden" role="status"></div>
         </div>
       </section>
 
       <!-- Pairing & Token -->
-      <section class="card" aria-labelledby="heading-pairing">
-        <div class="card-header">
+      <section class="section" aria-labelledby="heading-pairing">
+        <div class="section-header">
           <h2 id="heading-pairing">Pairing &amp; Token</h2>
-          <p class="card-desc">
+          <p class="section-desc">
             Enter a 6-digit pairing code or paste a token.
           </p>
         </div>
@@ -116,7 +131,7 @@
               placeholder="123456"
               autocomplete="off"
             />
-            <button type="button" id="btn-pair" class="btn btn-accent">Pair</button>
+            <button type="button" id="btn-pair" class="btn btn-secondary">Pair</button>
           </div>
           <p id="pair-feedback" class="field-feedback hidden"></p>
         </div>
@@ -154,10 +169,10 @@
       </section>
 
       <!-- Preferences & Privacy -->
-      <section class="card" aria-labelledby="heading-prefs">
-        <div class="card-header">
+      <section class="section" aria-labelledby="heading-prefs">
+        <div class="section-header">
           <h2 id="heading-prefs">Preferences &amp; Privacy</h2>
-          <p class="card-desc">
+          <p class="section-desc">
             Defaults, filtering, and stream detection.
           </p>
         </div>

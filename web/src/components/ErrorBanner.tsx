@@ -1,5 +1,5 @@
 import { resolveErrorInfo, type ErrorActionKind } from '../api/types';
-import { IconAlertTriangle, IconShield, IconX } from './Icons';
+import { IconX } from './Icons';
 
 export interface AppErrorState {
   code?: string | null;
@@ -15,43 +15,36 @@ interface ErrorBannerProps {
 
 export function ErrorBanner({ error, onAction, onDismiss }: ErrorBannerProps) {
   const info = resolveErrorInfo(error.code, error.message, error.hint);
-  const isDrm = (error.code || '').toUpperCase() === 'DRM_PROTECTED';
 
   return (
-    <div className="banner error" role="alert" aria-live="assertive">
-      <div className="banner-row">
-        <div className="banner-icon">
-          {isDrm ? <IconShield size={18} /> : <IconAlertTriangle size={18} />}
+    <div className="notice-strip" role="alert" aria-live="assertive">
+      <div className="notice-body">
+        <div className="notice-title-row">
+          <h3 className="notice-title">{info.title}</h3>
+          {error.code && <span className="notice-code mono">{error.code}</span>}
         </div>
-        <div className="banner-body">
-          <h3 className="banner-title">
-            <span>{info.title}</span>
-            {error.code && <span className="badge badge-rose mono">{error.code}</span>}
-          </h3>
-          <p className="banner-desc">{info.description}</p>
-          {info.hint && <p className="banner-hint">{info.hint}</p>}
-        </div>
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm btn-icon"
-          onClick={onDismiss}
-          aria-label="Dismiss error"
-        >
-          <IconX size={16} />
-        </button>
+        <p className="notice-desc">{info.description}</p>
+        {info.hint && <p className="notice-hint">{info.hint}</p>}
+        {info.action !== 'none' && info.actionLabel && (
+          <div className="notice-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => onAction(info.action)}
+            >
+              {info.actionLabel}
+            </button>
+          </div>
+        )}
       </div>
-
-      {info.action !== 'none' && info.actionLabel && (
-        <div className="banner-actions">
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => onAction(info.action)}
-          >
-            {info.actionLabel}
-          </button>
-        </div>
-      )}
+      <button
+        type="button"
+        className="icon-btn notice-close"
+        onClick={onDismiss}
+        aria-label="Dismiss error"
+      >
+        <IconX size={16} />
+      </button>
     </div>
   );
 }
