@@ -54,18 +54,11 @@ export function CompanionBanner({
           </div>
           <div className="banner-body">
             <h2 className="banner-title">
-              Local Network Access is Blocked
-              <span className="badge badge-amber">Permission Denied</span>
+              Local access blocked
+              <span className="badge badge-amber">Denied</span>
             </h2>
             <p className="banner-desc">
-              Chrome blocked this page from talking to your Local Companion at{' '}
-              <code className="mono">http://127.0.0.1:8787</code>.
-            </p>
-            <p className="banner-hint">
-              To recover: click the tune/lock icon left of the URL bar →{' '}
-              <strong>Site settings</strong> → set{' '}
-              <strong>Local / Loopback network access</strong> to <strong>Allow</strong>, then
-              click Re-check below.
+              Allow <code className="mono">127.0.0.1:8787</code> in site settings.
             </p>
           </div>
         </div>
@@ -77,10 +70,10 @@ export function CompanionBanner({
             disabled={isProbing}
           >
             <IconRefresh size={14} />
-            {isProbing ? 'Checking…' : 'Re-check Companion'}
+            {isProbing ? 'Checking…' : 'Re-check'}
           </button>
           <button type="button" className="btn btn-secondary btn-sm" onClick={onSwitchToCloud}>
-            Use Cloud / Custom Server
+            Use Cloud
           </button>
         </div>
       </section>
@@ -96,14 +89,8 @@ export function CompanionBanner({
             <IconKey size={18} />
           </div>
           <div className="banner-body">
-            <h2 className="banner-title">
-              Pair Your Local Companion
-              <span className="badge badge-teal">Step 2 of 2</span>
-            </h2>
-            <p className="banner-desc">
-              Enter the 6-digit pairing code printed in your companion terminal to authorize this
-              browser securely. Tokens stay in memory by default.
-            </p>
+            <h2 className="banner-title">Pair browser</h2>
+            <p className="banner-desc">Enter 6-digit terminal code.</p>
             <form className="inline-pair-form" onSubmit={(e) => void handlePairSubmit(e)}>
               <label htmlFor="banner-pair-code" className="sr-only">
                 6-digit pairing code
@@ -131,7 +118,7 @@ export function CompanionBanner({
                 className="btn btn-ghost btn-sm"
                 onClick={onOpenSettings}
               >
-                Enter Token Manually
+                Token
               </button>
             </form>
           </div>
@@ -149,16 +136,12 @@ export function CompanionBanner({
         </div>
         <div className="banner-body">
           <h2 className="banner-title">
-            {lnaState === 'prompt'
-              ? 'Connect Your Local Companion'
-              : connectionState === 'offline'
-                ? 'Local Companion Not Detected'
-                : 'Ready to Connect Local Companion'}
+            {connectionState === 'offline' ? 'Local engine offline' : 'Connect local engine'}
           </h2>
           <p className="banner-desc">
-            {lnaState === 'prompt'
-              ? 'For privacy, this app will not probe 127.0.0.1 automatically. Click below to allow Local Network Access and connect to your companion on port 8787.'
-              : 'Run the local companion binary on http://127.0.0.1:8787 for full-speed downloads, playlists, and private local-only cookies.'}
+            {connectionState === 'offline'
+              ? 'Start engine on 127.0.0.1:8787.'
+              : 'Allow access to 127.0.0.1:8787.'}
           </p>
         </div>
       </div>
@@ -184,7 +167,7 @@ export function CompanionBanner({
         </button>
         <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenSettings}>
           <IconSettings size={14} />
-          Backend Settings
+          Settings
         </button>
       </div>
     </section>

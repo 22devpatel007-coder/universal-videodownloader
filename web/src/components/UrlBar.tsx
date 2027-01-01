@@ -55,7 +55,7 @@ export function UrlBar({
           onClick={() => onChangeMode('extract')}
         >
           <IconFilm size={14} />
-          Video / Audio / Playlist
+          Video
         </button>
         <button
           type="button"
@@ -85,11 +85,7 @@ export function UrlBar({
             autoComplete="off"
             spellCheck={false}
             className="url-input"
-            placeholder={
-              inputMode === 'extract'
-                ? 'Paste a public video, audio, or playlist URL…'
-                : 'Paste a direct .mp4, .webm, .mkv, .mp3, or .m4a link…'
-            }
+            placeholder="Paste URL…"
             value={url}
             onChange={(e) => onChangeUrl(e.target.value)}
           />
@@ -142,18 +138,13 @@ export function UrlBar({
         </button>
       </form>
 
-      <div className="url-meta-row">
-        <span>
-          {inputMode === 'extract'
-            ? 'Inspect formats, codecs (AV1/VP9/H.264/Opus/AAC), HDR, FPS, and subtitles before saving.'
-            : 'Probe direct file headers and stream natively via short-lived download ticket (no JS Blob buffering).'}
-        </span>
-        {fromExtension && (
+      {fromExtension && (
+        <div className="url-meta-row">
           <span className="extension-hint" role="status">
-            Imported from Chrome Extension (URL fragment cleared)
+            Imported from Chrome Extension
           </span>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

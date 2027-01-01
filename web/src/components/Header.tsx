@@ -15,21 +15,20 @@ export function Header({ mode, connectionState, onOpenSettings }: HeaderProps) {
   if (connectionState === 'connected') {
     if (mode === 'local') {
       badgeClass = 'local';
-      badgeLabel = 'Local Companion';
+      badgeLabel = 'Local';
     } else if (mode === 'cloud') {
       badgeClass = 'cloud';
-      badgeLabel = 'Cloud Demo';
+      badgeLabel = 'Cloud';
     } else {
       badgeClass = 'custom';
-      badgeLabel = 'Custom Server';
+      badgeLabel = 'Paired';
     }
   } else if (connectionState === 'unpaired') {
-    badgeClass = 'offline';
-    badgeLabel = 'Pairing Needed';
+    badgeClass = 'pending';
+    badgeLabel = 'Setup';
   } else if (connectionState === 'idle') {
-    badgeClass = mode === 'local' ? 'local' : mode === 'cloud' ? 'cloud' : 'custom';
-    badgeLabel =
-      mode === 'local' ? 'Local (Ready)' : mode === 'cloud' ? 'Cloud Demo' : 'Custom Server';
+    badgeClass = mode === 'local' ? 'local' : mode === 'cloud' ? 'cloud' : 'pending';
+    badgeLabel = mode === 'local' ? 'Local' : mode === 'cloud' ? 'Cloud' : 'Setup';
   }
 
   return (
@@ -41,7 +40,6 @@ export function Header({ mode, connectionState, onOpenSettings }: HeaderProps) {
           </div>
           <div className="brand-text">
             <span className="brand-name">Universal Video Downloader</span>
-            <span className="brand-sub">Private · Ad-Free · Non-DRM</span>
           </div>
         </a>
 

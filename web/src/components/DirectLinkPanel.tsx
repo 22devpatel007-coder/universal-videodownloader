@@ -37,12 +37,12 @@ export function DirectLinkPanel({
             </button>
           </div>
           <div className="media-byline tabular">
-            <span className="badge badge-teal">Direct Stream</span>
+            <span className="badge badge-teal">Direct</span>
             {probe.content_type && <span className="badge mono">{probe.content_type}</span>}
             {probe.content_encoding && probe.content_encoding.toLowerCase() !== 'identity' && (
               <span className="badge mono">{probe.content_encoding}</span>
             )}
-            <span>Size: {formatBytes(probe.total_size ?? probe.content_length)}</span>
+            <span>{formatBytes(probe.total_size ?? probe.content_length)}</span>
             {(probe.accept_ranges || probe.supports_resume) && (
               <span className="badge badge-emerald">Resume Supported</span>
             )}
@@ -53,7 +53,7 @@ export function DirectLinkPanel({
       <div className="picker-body">
         <div className="field-group">
           <label htmlFor="direct-filename-input" className="field-label">
-            Save As Filename (Optional)
+            Filename
           </label>
           <input
             id="direct-filename-input"
@@ -63,10 +63,6 @@ export function DirectLinkPanel({
             value={filename}
             onChange={(e) => setFilename(e.target.value)}
           />
-          <span className="field-hint">
-            Uses a short-lived ticket from <code className="mono">/api/direct/ticket</code> and triggers
-            your browser’s native download manager directly — safe for multi-GB files.
-          </span>
         </div>
 
         <div className="picker-footer">

@@ -13,7 +13,7 @@
           <img src="icons/icon-48.png" alt="" width="34" height="34" class="brand-icon" />
           <div>
             <h1>Universal Video Downloader</h1>
-            <p class="subtitle">Companion extension configuration &amp; privacy controls</p>
+            <p class="subtitle">Extension settings &amp; privacy</p>
           </div>
         </div>
         <span class="version-pill" id="ext-version">v1.0.0</span>
@@ -24,8 +24,7 @@
         <div class="card-header">
           <h2 id="heading-ext-id">Extension ID</h2>
           <p class="card-desc">
-            Add <code>chrome-extension://&lt;id&gt;</code> to your backend's
-            <code>ALLOWED_EXTENSION_IDS</code> environment variable to allow companion requests.
+            Add <code>chrome-extension://&lt;id&gt;</code> to <code>ALLOWED_EXTENSION_IDS</code>.
           </p>
         </div>
         <div class="id-row">
@@ -44,9 +43,9 @@
       <!-- Connection -->
       <section class="card" aria-labelledby="heading-connection">
         <div class="card-header">
-          <h2 id="heading-connection">Backend &amp; PWA Connection</h2>
+          <h2 id="heading-connection">Connection</h2>
           <p class="card-desc">
-            Choose where downloads are sent. Local mode connects to your machine on port 8787.
+            Local mode connects on port 8787.
           </p>
         </div>
 
@@ -83,7 +82,7 @@
             autocomplete="off"
           />
           <p class="hint">
-            Handoffs always pass the target URL inside the hash fragment (<code>#url=…&amp;source=extension</code>), never in the query string.
+            Passes target URL via hash fragment (<code>#url=…&amp;source=extension</code>).
           </p>
           <p id="pwa-url-feedback" class="field-feedback hidden"></p>
         </div>
@@ -99,14 +98,14 @@
       <!-- Pairing & Token -->
       <section class="card" aria-labelledby="heading-pairing">
         <div class="card-header">
-          <h2 id="heading-pairing">Pairing &amp; Companion Token</h2>
+          <h2 id="heading-pairing">Pairing &amp; Token</h2>
           <p class="card-desc">
-            Exchange a one-time 6-digit pairing code from your backend or paste a token directly.
+            Enter a 6-digit pairing code or paste a token.
           </p>
         </div>
 
         <div class="field">
-          <label for="pairing-code">6-Digit Pairing Code</label>
+          <label for="pairing-code">Pairing Code</label>
           <div class="input-with-btn">
             <input
               type="text"
@@ -125,33 +124,32 @@
         <div class="divider"></div>
 
         <div class="field">
-          <label for="pairing-token">Manual Pairing Token</label>
+          <label for="pairing-token">Pairing Token</label>
           <div class="input-with-btn">
             <input
               type="password"
               id="pairing-token"
               class="input mono"
-              placeholder="Paste X-Companion-Token value"
+              placeholder="X-Companion-Token"
               autocomplete="off"
               spellcheck="false"
             />
             <button type="button" id="btn-toggle-token" class="btn btn-ghost">Show</button>
             <button type="button" id="btn-clear-token" class="btn btn-ghost">Clear</button>
           </div>
-          <p class="hint">Stored in <code>chrome.storage.local</code> on this device by default.</p>
+          <p class="hint">Stored in <code>chrome.storage.local</code> by default.</p>
         </div>
 
         <label class="toggle-row" for="remember-token-sync">
           <div class="toggle-copy">
-            <span class="toggle-title">Remember token in Chrome Sync</span>
-            <span class="toggle-sub">Sync the pairing token across your signed-in Chrome profiles.</span>
+            <span class="toggle-title">Sync token across devices</span>
+            <span class="toggle-sub">Save the pairing token in Chrome Sync.</span>
           </div>
           <input type="checkbox" id="remember-token-sync" class="switch" />
         </label>
 
         <div id="sync-warning" class="warning-banner hidden" role="note">
-          <strong>Security warning:</strong> Enabling sync stores your companion pairing token in
-          your Google account's Chrome Sync storage. Keep this off on shared or managed devices.
+          <strong>Warning:</strong> Stores your pairing token in Chrome Sync. Keep off on shared devices.
         </div>
       </section>
 
@@ -160,7 +158,7 @@
         <div class="card-header">
           <h2 id="heading-prefs">Preferences &amp; Privacy</h2>
           <p class="card-desc">
-            Control default download behavior, store-policy filtering, and passive stream detection.
+            Defaults, filtering, and stream detection.
           </p>
         </div>
 
@@ -193,7 +191,7 @@
           <div class="toggle-copy">
             <span class="toggle-title">CWS-Safe Mode</span>
             <span class="toggle-sub">
-              Exclude YouTube domains from popup actions, context menus, and stream sniffing.
+              Exclude YouTube from actions, menus, and sniffing.
             </span>
           </div>
           <input type="checkbox" id="cws-safe-mode" class="switch" />
@@ -201,10 +199,9 @@
 
         <label class="toggle-row" for="sniffer-enabled">
           <div class="toggle-copy">
-            <span class="toggle-title">Automatic Stream Sniffer</span>
+            <span class="toggle-title">Stream Sniffer</span>
             <span class="toggle-sub">
-              Passively detect HLS, DASH, MP4, and audio streams (read-only, strictly ignores DRM).
-              Requires optional host permission.
+              Read-only HLS, DASH, MP4, and audio detection. Ignores DRM.
             </span>
           </div>
           <input type="checkbox" id="sniffer-enabled" class="switch" />

@@ -85,12 +85,12 @@
             </svg>
           </span>
           <div>
-            <h2>Automatic Stream Sniffer</h2>
-            <p>Read-only detection for HLS, DASH, MP4, and audio streams. Strictly ignores DRM.</p>
+            <h2>Stream Sniffer</h2>
+            <p>Detect HLS, DASH, MP4 streams.</p>
           </div>
         </div>
         <button type="button" id="btn-enable-sniffer" class="btn btn-accent">
-          Enable Automatic Stream Sniffer
+          Enable Stream Sniffer
         </button>
       </section>
 
@@ -106,7 +106,7 @@
               type="button"
               id="btn-toggle-sniffer"
               class="link-btn hidden"
-              title="Toggle automatic stream sniffer"
+              title="Toggle stream sniffer"
             >
               Pause
             </button>
@@ -129,9 +129,9 @@
         <div id="stream-list" class="stream-list" role="list"></div>
 
         <div id="stream-empty" class="empty-state">
-          <p id="stream-empty-title">No streams detected on this tab yet.</p>
+          <p id="stream-empty-title">No streams detected.</p>
           <p id="stream-empty-hint" class="empty-hint">
-            Play media on the page to capture direct HLS, DASH, MP4, or audio URLs.
+            Play media to capture streams.
           </p>
         </div>
       </section>

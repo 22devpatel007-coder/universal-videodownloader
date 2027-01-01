@@ -54,10 +54,8 @@ export function JobList({
           <div className="empty-state-icon" aria-hidden="true">
             <IconDownload size={20} />
           </div>
-          <div className="empty-state-title">Queue is empty</div>
-          <p className="empty-state-hint">
-            Paste a public video, playlist, or direct media link above to analyze formats and queue downloads.
-          </p>
+          <div className="empty-state-title">No downloads</div>
+          <p className="empty-state-hint">Paste a link above.</p>
         </div>
       ) : (
         <div className="jobs-list">

@@ -36,19 +36,19 @@ export const BrandMark = (p: IconProps) => {
         width="30"
         height="30"
         rx="7"
-        fill="#090f1a"
-        stroke="#0f766e"
+        fill="#050505"
+        stroke="#3d3d3d"
         strokeWidth="1.5"
       />
-      <path d="M16 7.5v11.2" stroke="#2dd4bf" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M16 7.5v11.2" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
       <path
         d="M10.75 14 16 19.25 21.25 14"
-        stroke="#2dd4bf"
+        stroke="#ffffff"
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M9 23.25h14" stroke="#f1f5f9" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M9 23.25h14" stroke="#a3a3a3" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 };
