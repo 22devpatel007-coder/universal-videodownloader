@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   QUALITY_PRESETS,
   type CreateJobRequest,
@@ -46,6 +46,11 @@ export function FormatPicker({
   );
   const [cookiesText, setCookiesText] = useState<string>(cookiesAllowed && !isCloudMode ? defaultCookies : '');
   const [showAllFormats, setShowAllFormats] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [probe.thumbnail]);
 
   const showPlaylistDisambiguation = Boolean(probe.is_playlist || probe.video_in_playlist);
   const filteredFormats = useMemo(
@@ -125,13 +130,15 @@ export function FormatPicker({
       {/* Media Metadata Header */}
       <div className="media-header">
         <div className="thumb-wrap">
-          {probe.thumbnail ? (
+          {probe.thumbnail && !imgError ? (
             <img
               src={probe.thumbnail}
               alt={probe.title || 'Media thumbnail'}
               className="thumb-img"
               loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
             />
           ) : (
             <div className="thumb-fallback">
@@ -144,7 +151,7 @@ export function FormatPicker({
         </div>
 
         <div className="media-meta">
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'flex-start' }}>
+          <div className="media-title-row">
             <h2 className="media-title">{probe.title || 'Untitled Media'}</h2>
             <button
               type="button"
@@ -172,13 +179,13 @@ export function FormatPicker({
       {/* Playlist Disambiguation Banner */}
       {showPlaylistDisambiguation && (
         <div className="playlist-choice-banner" role="group" aria-label="Playlist download scope">
-          <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+          <div className="playlist-choice-title">
             {probe.video_in_playlist
               ? 'This link points to a video inside a playlist.'
               : `Playlist detected${probe.playlist_title ? `: ${probe.playlist_title}` : ''}.`}
           </div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-            Note: the current backend downloads the single target URL only; full playlist batch queueing is not yet supported.
+          <div className="playlist-choice-note">
+            Current server downloads the single target URL only.
           </div>
           <div className="playlist-options">
             <button
@@ -229,8 +236,8 @@ export function FormatPicker({
         {/* Detailed Formats Table */}
         {(probe.formats || []).length > 0 && (
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.55rem' }}>
-              <span className="section-label" style={{ marginBottom: 0 }}>
+            <div className="section-header-row">
+              <span className="section-label section-label-inline">
                 Detailed Formats ({displayedFormats.length})
               </span>
               <button
@@ -258,7 +265,7 @@ export function FormatPicker({
                   <tbody>
                     {displayedFormats.length === 0 ? (
                       <tr>
-                        <td colSpan={6} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '1rem' }}>
+                        <td colSpan={6} className="format-empty-cell">
                           No exact format rows match this preset. Click &ldquo;Download&rdquo; to let the backend pick the best match automatically.
                         </td>
                       </tr>
@@ -284,18 +291,16 @@ export function FormatPicker({
                               <input
                                 type="radio"
                                 name="selected-format"
+                                className="format-radio"
                                 checked={isSelected}
                                 onChange={() => setSelectedFormatId(fmt.format_id)}
                                 aria-label={`Select format ${fmt.format_id} ${formatResolutionLabel(fmt)}`}
-                                style={{ accentColor: 'var(--accent)' }}
                               />
                             </td>
-                            <td className="tabular" style={{ fontWeight: 600 }}>
+                            <td className="tabular format-quality-cell">
                               {formatResolutionLabel(fmt)}
                               {fmt.format_note && !vCodec && (
-                                <span style={{ color: 'var(--text-muted)', fontWeight: 400, marginLeft: 6 }}>
-                                  {fmt.format_note}
-                                </span>
+                                <span className="format-note-inline">{fmt.format_note}</span>
                               )}
                             </td>
                             <td>
@@ -305,7 +310,7 @@ export function FormatPicker({
                               <div className="format-badges">
                                 {vCodec && <span className="badge badge-teal">{vCodec}</span>}
                                 {aCodec && <span className="badge badge-sky">{aCodec}</span>}
-                                {!vCodec && !aCodec && <span style={{ color: 'var(--text-faint)' }}>—</span>}
+                                {!vCodec && !aCodec && <span className="text-faint">—</span>}
                               </div>
                             </td>
                             <td>
@@ -319,7 +324,7 @@ export function FormatPicker({
                                     const audioKbps = fmt.abr ?? fmt.tbr ?? fmt.tbr_kbps;
                                     if (audioKbps != null && audioKbps > 0) {
                                       return (
-                                        <span style={{ color: 'var(--text-muted)' }}>
+                                        <span className="text-muted">
                                           {Math.round(audioKbps)} kbps
                                         </span>
                                       );
@@ -329,7 +334,7 @@ export function FormatPicker({
                                   const tbrVal = fmt.tbr ?? fmt.tbr_kbps;
                                   if (tbrVal != null && tbrVal > 0) {
                                     return (
-                                      <span style={{ color: 'var(--text-muted)' }}>
+                                      <span className="text-muted">
                                         {tbrVal >= 1000
                                           ? `${(tbrVal / 1000).toFixed(1)} Mbps`
                                           : `${Math.round(tbrVal)} kbps`}
@@ -340,7 +345,7 @@ export function FormatPicker({
                                 })()}
                               </div>
                             </td>
-                            <td className="tabular" style={{ color: 'var(--text-secondary)' }}>
+                            <td className="tabular text-secondary">
                               {estSize ? formatBytes(estSize) : '—'}
                             </td>
                           </tr>
@@ -376,17 +381,14 @@ export function FormatPicker({
             </select>
             {allSubtitles.length > 0 && (
               <span className="field-hint">
-                Note: subtitle embedding is not yet applied by the current backend.
+                Subtitles detected; muxing is unavailable on this server.
               </span>
             )}
           </div>
 
           <div className="field-group">
             <span className="field-label">Selected Output</span>
-            <div
-              className="field-input tabular"
-              style={{ display: 'flex', alignItems: 'center', color: 'var(--accent-bright)' }}
-            >
+            <div className="field-input field-readonly tabular">
               {selectedFormatId
                 ? `Custom Format #${selectedFormatId}`
                 : resolvedPresetFormatId
@@ -430,7 +432,7 @@ export function FormatPicker({
 
         {/* Action Footer */}
         <div className="picker-footer">
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+          <div className="picker-footer-summary">
             {selectedFormatId || resolvedPresetFormatId
               ? `Format ID: ${selectedFormatId || resolvedPresetFormatId}${
                   selectedIsVideoOnly ? ' (video-only stream; no audio track)' : ''

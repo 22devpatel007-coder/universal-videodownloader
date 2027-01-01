@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { DEFAULT_LOCAL_URL, exchangePairingCode, getCapabilities, getHealth } from '../api/client';
 import type { BackendConfig, BackendMode, CapabilitiesResponse, HealthResponse } from '../api/types';
 import { IconCheck, IconCookie, IconKey, IconRefresh, IconX } from './Icons';
@@ -34,6 +34,30 @@ export function SettingsModal({
     message: string;
     health?: HealthResponse;
   } | null>(null);
+
+  const initialFocusRef = useRef<HTMLInputElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    initialFocusRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseRef.current();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      previouslyFocused?.focus();
+    };
+  }, []);
 
   const handleModeChange = (nextMode: BackendMode) => {
     setMode(nextMode);
@@ -127,7 +151,7 @@ export function SettingsModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <form className="modal-panel" onSubmit={handleSave}>
+      <form className="modal-panel" onSubmit={handleSave} noValidate>
         <div className="modal-header">
           <h2 id="settings-modal-title" className="modal-title">
             Connection &amp; Privacy Settings
@@ -194,8 +218,11 @@ export function SettingsModal({
               Backend URL
             </label>
             <input
+              ref={initialFocusRef}
               id="settings-backend-url"
-              type="text"
+              type="url"
+              inputMode="url"
+              spellCheck={false}
               className="field-input mono"
               placeholder={mode === 'cloud' ? '/ (same-origin proxy)' : 'http://127.0.0.1:8787'}
               value={baseUrl}
@@ -210,16 +237,18 @@ export function SettingsModal({
 
           {/* Pairing Code Exchange + Manual Token */}
           <div className="field-group">
-            <label htmlFor="settings-pair-code" className="field-label">
-              <IconKey size={13} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
-              6-Digit Pairing Code (<code className="mono">POST /api/pair</code>)
+            <label htmlFor="settings-pair-code" className="field-label field-label-icon">
+              <IconKey size={13} />
+              <span>
+                6-Digit Pairing Code (<code className="mono">POST /api/pair</code>)
+              </span>
             </label>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div className="pair-input-row">
               <input
                 id="settings-pair-code"
                 type="text"
                 inputMode="numeric"
-                className="field-input mono"
+                className="field-input mono tabular"
                 placeholder="e.g. 482910"
                 value={pairCode}
                 onChange={(e) => setPairCode(e.target.value)}
@@ -259,7 +288,7 @@ export function SettingsModal({
           </div>
 
           {/* Connection Test */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          <div className="connection-test-group">
             <div>
               <button
                 type="button"
@@ -274,21 +303,10 @@ export function SettingsModal({
             {testResult && (
               <div
                 role="status"
-                style={{
-                  padding: '0.55rem 0.75rem',
-                  borderRadius: 8,
-                  fontSize: '0.8rem',
-                  border: `1px solid ${
-                    testResult.ok ? 'rgba(16,185,129,0.34)' : 'rgba(244,63,94,0.34)'
-                  }`,
-                  background: testResult.ok ? 'var(--emerald-soft)' : 'var(--rose-soft)',
-                  color: testResult.ok ? '#a7f3d0' : '#fecdd3',
-                }}
+                className={`test-result ${testResult.ok ? 'test-result-ok' : 'test-result-err'}`}
               >
-                {testResult.ok && (
-                  <IconCheck size={14} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
-                )}
-                {testResult.message}
+                {testResult.ok && <IconCheck size={14} className="test-result-icon" />}
+                <span>{testResult.message}</span>
               </div>
             )}
           </div>
@@ -297,9 +315,11 @@ export function SettingsModal({
 
           {/* Local-Only Cookies */}
           <div className="field-group">
-            <label htmlFor="settings-cookies" className="field-label">
-              <IconCookie size={13} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
-              Default Cookies (Netscape <code className="mono">cookies.txt</code>)
+            <label htmlFor="settings-cookies" className="field-label field-label-icon">
+              <IconCookie size={13} />
+              <span>
+                Default Cookies (Netscape <code className="mono">cookies.txt</code>)
+              </span>
             </label>
             {cookiesAllowed ? (
               <>
@@ -324,18 +344,9 @@ export function SettingsModal({
           </div>
 
           {/* Chrome Extension Quick Guide */}
-          <div
-            style={{
-              padding: '0.75rem 0.9rem',
-              borderRadius: 'var(--radius-sm)',
-              border: '1px solid var(--border-subtle)',
-              background: 'rgba(8, 13, 25, 0.5)',
-              fontSize: '0.8rem',
-              color: 'var(--text-secondary)',
-            }}
-          >
-            <strong style={{ color: 'var(--text-primary)' }}>Chrome Extension Companion Handoff</strong>
-            <p style={{ margin: '0.3rem 0 0', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+          <div className="extension-guide-box">
+            <strong className="extension-guide-title">Chrome Extension Companion Handoff</strong>
+            <p className="extension-guide-desc">
               Load the unpacked MV3 extension from <code className="mono">extension/</code> in{' '}
               <code className="mono">chrome://extensions</code> (Developer Mode). Clicking the
               extension icon opens this PWA with{' '}

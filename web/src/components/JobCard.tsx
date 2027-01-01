@@ -90,7 +90,7 @@ export function JobCard({
           <h3 className="job-title">{job.title || job.filename || 'Media Download'}</h3>
           <p className="job-url">{job.url}</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexShrink: 0 }}>
+        <div className="job-badges">
           {job.playlist_total != null && job.playlist_total > 1 && (
             <span className="badge tabular">
               {job.playlist_index ?? 1}/{job.playlist_total}
@@ -116,7 +116,7 @@ export function JobCard({
 
       <div className="job-stats tabular">
         <div className="job-stats-group">
-          <strong style={{ color: 'var(--text-primary)' }}>{displayPct.toFixed(1)}%</strong>
+          <strong className="job-pct">{displayPct.toFixed(1)}%</strong>
           <span>
             {formatBytes(downloadedBytes)}
             {totalBytes != null ? ` / ${formatBytes(totalBytes)}` : ''}
@@ -198,26 +198,11 @@ export function JobCard({
       </div>
 
       {errorInfo && (
-        <div
-          style={{
-            padding: '0.55rem 0.72rem',
-            borderRadius: '8px',
-            background: 'var(--rose-soft)',
-            border: '1px solid rgba(244, 63, 94, 0.25)',
-            fontSize: '0.78rem',
-            color: '#fecdd3',
-          }}
-        >
+        <div className="job-error-box">
           <strong>{errorInfo.title}</strong>
-          {jobErr?.code && (
-            <span className="mono" style={{ opacity: 0.8, marginLeft: 6 }}>
-              [{jobErr.code}]
-            </span>
-          )}
-          <div style={{ marginTop: 2, opacity: 0.9 }}>{errorInfo.description}</div>
-          {errorInfo.hint && (
-            <div style={{ marginTop: 2, color: '#fda4af' }}>{errorInfo.hint}</div>
-          )}
+          {jobErr?.code && <span className="mono job-error-code">[{jobErr.code}]</span>}
+          <div className="job-error-desc">{errorInfo.description}</div>
+          {errorInfo.hint && <div className="job-error-hint">{errorInfo.hint}</div>}
         </div>
       )}
     </article>

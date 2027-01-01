@@ -1,5 +1,5 @@
 import { isJobStatusActive, type JobRecord } from '../api/types';
-import { IconRefresh } from './Icons';
+import { IconDownload, IconRefresh } from './Icons';
 import { JobCard } from './JobCard';
 
 interface JobListProps {
@@ -51,8 +51,13 @@ export function JobList({
 
       {jobs.length === 0 ? (
         <div className="glass-panel empty-state">
-          No downloads queued yet. Paste a public video, playlist, or direct media link above to get
-          started.
+          <div className="empty-state-icon" aria-hidden="true">
+            <IconDownload size={20} />
+          </div>
+          <div className="empty-state-title">Queue is empty</div>
+          <p className="empty-state-hint">
+            Paste a public video, playlist, or direct media link above to analyze formats and queue downloads.
+          </p>
         </div>
       ) : (
         <div className="jobs-list">

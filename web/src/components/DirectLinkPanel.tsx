@@ -20,15 +20,12 @@ export function DirectLinkPanel({
 
   return (
     <section className="glass-panel picker-card" aria-label="Direct link download details">
-      <div className="media-header" style={{ alignItems: 'center' }}>
-        <div
-          className="brand-mark"
-          style={{ width: 52, height: 52, borderRadius: 14, flexShrink: 0 }}
-        >
+      <div className="media-header media-header-center">
+        <div className="direct-link-icon">
           <IconZap size={24} />
         </div>
         <div className="media-meta">
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
+          <div className="media-title-row">
             <h2 className="media-title">{probe.filename || 'Direct Media File'}</h2>
             <button
               type="button"
@@ -73,7 +70,7 @@ export function DirectLinkPanel({
         </div>
 
         <div className="picker-footer">
-          <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-faint)', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '60%' }}>
+          <span className="mono direct-url-preview" title={probe.final_url || probe.url}>
             {probe.final_url || probe.url}
           </span>
           <button

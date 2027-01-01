@@ -1,5 +1,5 @@
 import type { BackendMode } from '../api/types';
-import { IconDownload, IconSettings } from './Icons';
+import { BrandMark, IconSettings } from './Icons';
 import { InstallButton } from './InstallButton';
 
 interface HeaderProps {
@@ -37,7 +37,7 @@ export function Header({ mode, connectionState, onOpenSettings }: HeaderProps) {
       <div className="header-inner">
         <a href="/" className="brand" aria-label="Universal Video Downloader Home">
           <div className="brand-mark">
-            <IconDownload size={19} />
+            <BrandMark size={32} />
           </div>
           <div className="brand-text">
             <span className="brand-name">Universal Video Downloader</span>

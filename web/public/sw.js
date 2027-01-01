@@ -12,6 +12,7 @@ const CACHE_NAME = 'uvd-shell-v1';
 const APP_SHELL_URLS = [
   '/',
   '/index.html',
+  '/favicon.svg',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -126,8 +127,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for manifest and icons
-  if (url.pathname === '/manifest.webmanifest' || url.pathname.startsWith('/icons/')) {
+  // Stale-while-revalidate for manifest, favicon, and icons
+  if (
+    url.pathname === '/manifest.webmanifest' ||
+    url.pathname === '/favicon.svg' ||
+    url.pathname.startsWith('/icons/')
+  ) {
     event.respondWith(
       caches.match(request).then((cached) => {
         const networkFetch = fetch(request)
