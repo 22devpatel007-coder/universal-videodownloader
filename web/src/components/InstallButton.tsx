@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { installController, type InstallSnapshot } from '../pwa/installStateMachine';
 import { IconCheck, IconDownload, IconShare, IconSmartphone, IconX } from './Icons';
 
@@ -7,12 +7,35 @@ export function InstallButton() {
     installController.getSnapshot()
   );
   const [showIosGuide, setShowIosGuide] = useState(false);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     installController.start();
     const unsubscribe = installController.subscribe(setSnapshot);
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    if (!showIosGuide) return;
+
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    closeBtnRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowIosGuide(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      previouslyFocused?.focus();
+    };
+  }, [showIosGuide]);
 
   // State 1: Running inside installed standalone app — hide install control
   if (snapshot.state === 'standalone') {
@@ -28,7 +51,7 @@ export function InstallButton() {
   if (snapshot.state === 'installed-detected') {
     return (
       <span
-        className="installed-pill"
+        className="installed-inline"
         title="App is installed on this device"
         aria-label="Universal Video Downloader is installed"
       >
@@ -44,13 +67,13 @@ export function InstallButton() {
       <button
         type="button"
         id="install-pwa-btn"
-        className="btn btn-accent-soft btn-sm"
+        className="btn btn-ghost btn-sm"
         onClick={() => {
           void installController.promptInstall();
         }}
         data-install-element-supported={snapshot.supportsHtmlInstallElement ? 'true' : 'false'}
       >
-        <IconDownload size={15} />
+        <IconDownload size={14} />
         Install App
       </button>
     );
@@ -62,10 +85,10 @@ export function InstallButton() {
       <button
         type="button"
         id="install-ios-btn"
-        className="btn btn-secondary btn-sm"
+        className="btn btn-ghost btn-sm"
         onClick={() => setShowIosGuide(true)}
       >
-        <IconSmartphone size={15} />
+        <IconSmartphone size={14} />
         Add to Home
       </button>
 
@@ -79,14 +102,15 @@ export function InstallButton() {
             if (e.target === e.currentTarget) setShowIosGuide(false);
           }}
         >
-          <div className="modal-panel" style={{ maxWidth: 440 }}>
+          <div className="modal-panel modal-panel-sm">
             <div className="modal-header">
               <h2 id="ios-install-title" className="modal-title">
                 Install on iPhone / iPad
               </h2>
               <button
+                ref={closeBtnRef}
                 type="button"
-                className="btn btn-ghost btn-sm btn-icon"
+                className="icon-btn"
                 onClick={() => setShowIosGuide(false)}
                 aria-label="Close install instructions"
               >
@@ -94,29 +118,24 @@ export function InstallButton() {
               </button>
             </div>
             <div className="modal-body">
-              <p className="banner-desc" style={{ marginTop: 0 }}>
-                Safari does not show an automatic install prompt. You can add Universal Video
-                Downloader directly to your Home Screen in 3 quick steps:
+              <p className="modal-intro">
+                Safari does not show an automatic install prompt. Add Universal Video Downloader to
+                your Home Screen in three steps:
               </p>
               <ol className="step-list">
                 <li>
-                  Tap the{' '}
-                  <strong style={{ color: 'var(--text-primary)' }}>
-                    <IconShare
-                      size={14}
-                      style={{ verticalAlign: 'text-bottom', marginRight: 3 }}
-                    />
+                  Tap{' '}
+                  <strong className="text-primary inline-icon-label">
+                    <IconShare size={14} />
                     Share
                   </strong>{' '}
-                  button in Safari’s toolbar.
+                  in Safari’s toolbar.
                 </li>
                 <li>
-                  Scroll down and select{' '}
-                  <strong style={{ color: 'var(--text-primary)' }}>Add to Home Screen</strong>.
+                  Select <strong className="text-primary">Add to Home Screen</strong>.
                 </li>
                 <li>
-                  Tap <strong style={{ color: 'var(--text-primary)' }}>Add</strong> in the top
-                  corner. It will launch as a clean standalone app.
+                  Tap <strong className="text-primary">Add</strong> in the top corner.
                 </li>
               </ol>
             </div>

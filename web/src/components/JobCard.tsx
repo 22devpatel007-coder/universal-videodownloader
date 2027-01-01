@@ -5,13 +5,7 @@ import {
   type JobRecord,
 } from '../api/types';
 import { formatBytes, formatEta, formatSpeed } from '../utils/format';
-import {
-  IconFileDown,
-  IconPause,
-  IconPlay,
-  IconTrash,
-  IconX,
-} from './Icons';
+import { IconTrash } from './Icons';
 
 interface JobCardProps {
   job: JobRecord;
@@ -23,28 +17,27 @@ interface JobCardProps {
   onSaveFile: (id: string) => void;
 }
 
-function statusBadgeMeta(status: JobRecord['status']): { label: string; className: string } {
+function statusLabel(status: JobRecord['status']): string {
   switch (status) {
     case 'queued':
-      return { label: 'Queued', className: 'badge' };
+      return 'Queued';
     case 'preparing':
-      return { label: 'Preparing', className: 'badge badge-sky' };
+      return 'Preparing';
     case 'downloading':
-      return { label: 'Downloading', className: 'badge badge-teal' };
+      return 'Downloading';
     case 'remuxing':
-      return { label: 'Remuxing', className: 'badge badge-sky' };
+      return 'Remuxing';
     case 'paused':
-      return { label: 'Paused', className: 'badge badge-amber' };
+      return 'Paused';
     case 'completed':
-      return { label: 'Completed', className: 'badge badge-emerald' };
+      return 'Completed';
     case 'failed':
-      return { label: 'Failed', className: 'badge badge-rose' };
+      return 'Failed';
     case 'cancelled':
-      return { label: 'Cancelled', className: 'badge badge-rose' };
+      return 'Cancelled';
     default: {
       const unknownStatus = String(status || 'unknown').replace(/_/g, ' ');
-      const label = unknownStatus.charAt(0).toUpperCase() + unknownStatus.slice(1);
-      return { label, className: 'badge' };
+      return unknownStatus.charAt(0).toUpperCase() + unknownStatus.slice(1);
     }
   }
 }
@@ -67,7 +60,6 @@ export function JobCard({
   const clamped = Math.max(0, Math.min(100, rawPct));
   const displayPct = job.status === 'completed' ? 100 : clamped;
   const etaVal = job.eta_seconds ?? job.eta_secs;
-  const badge = statusBadgeMeta(job.status);
 
   const isActive = isJobStatusActive(job.status);
   const isPaused = job.status === 'paused';
@@ -76,27 +68,47 @@ export function JobCard({
 
   const totalBytes = job.total_bytes ?? job.size_bytes ?? job.filesize ?? null;
   const downloadedBytes = job.downloaded_bytes ?? (isCompleted ? totalBytes : null);
-  const formatBadge = job.container || job.output_ext;
+  const formatExt = (job.container || job.output_ext || '').toUpperCase();
 
   const jobErr = extractJobError(job);
   const errorInfo = isFailed
     ? resolveErrorInfo(jobErr?.code, jobErr?.message, jobErr?.hint)
     : null;
 
+  const metaParts: string[] = [];
+  if (totalBytes != null) {
+    metaParts.push(`${formatBytes(downloadedBytes)} / ${formatBytes(totalBytes)}`);
+  } else if (downloadedBytes != null) {
+    metaParts.push(formatBytes(downloadedBytes));
+  }
+  if (isActive && job.speed_bps != null && job.speed_bps > 0) {
+    metaParts.push(formatSpeed(job.speed_bps));
+  }
+  if (isActive && etaVal != null && etaVal >= 0) {
+    metaParts.push(`ETA ${formatEta(etaVal)}`);
+  }
+  if (formatExt) {
+    metaParts.push(formatExt);
+  }
+
   return (
-    <article className="glass-panel job-card" aria-label={`Download job: ${job.title || job.url}`}>
+    <article className="job-row" aria-label={`Download job: ${job.title || job.url}`}>
       <div className="job-top">
         <div className="job-info">
           <h3 className="job-title">{job.title || job.filename || 'Media Download'}</h3>
           <p className="job-url">{job.url}</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexShrink: 0 }}>
+
+        <div className="job-status-meta tabular">
           {job.playlist_total != null && job.playlist_total > 1 && (
-            <span className="badge tabular">
+            <span className="text-muted">
               {job.playlist_index ?? 1}/{job.playlist_total}
+              <span className="meta-dot" aria-hidden="true">
+                ·
+              </span>
             </span>
           )}
-          <span className={badge.className}>{badge.label}</span>
+          <span className={`job-status-text ${job.status}`}>{statusLabel(job.status)}</span>
         </div>
       </div>
 
@@ -108,26 +120,20 @@ export function JobCard({
         aria-valuenow={Math.round(displayPct)}
         aria-label="Download progress"
       >
-        <div
-          className={`progress-fill ${job.status}`}
-          style={{ width: `${displayPct}%` }}
-        />
+        <div className={`progress-fill ${job.status}`} style={{ width: `${displayPct}%` }} />
       </div>
 
-      <div className="job-stats tabular">
+      <div className="job-bottom tabular">
         <div className="job-stats-group">
-          <strong style={{ color: 'var(--text-primary)' }}>{displayPct.toFixed(1)}%</strong>
-          <span>
-            {formatBytes(downloadedBytes)}
-            {totalBytes != null ? ` / ${formatBytes(totalBytes)}` : ''}
-          </span>
-          {isActive && job.speed_bps != null && job.speed_bps > 0 && (
-            <span>{formatSpeed(job.speed_bps)}</span>
-          )}
-          {isActive && etaVal != null && etaVal >= 0 && (
-            <span>ETA {formatEta(etaVal)}</span>
-          )}
-          {formatBadge && <span className="badge mono">{formatBadge}</span>}
+          <strong className="job-pct">{displayPct.toFixed(1)}%</strong>
+          {metaParts.map((part, idx) => (
+            <span key={`${part}-${idx}`}>
+              <span className="meta-dot" aria-hidden="true">
+                ·
+              </span>
+              {part}
+            </span>
+          ))}
         </div>
 
         <div className="job-actions">
@@ -138,8 +144,7 @@ export function JobCard({
               onClick={() => onSaveFile(job.id)}
               disabled={busyAction === 'save'}
             >
-              <IconFileDown size={14} />
-              {busyAction === 'save' ? 'Ticket…' : 'Save File'}
+              {busyAction === 'save' ? 'Preparing…' : 'Save File'}
             </button>
           )}
 
@@ -151,7 +156,6 @@ export function JobCard({
               disabled={Boolean(busyAction)}
               aria-label="Pause download"
             >
-              <IconPause size={14} />
               Pause
             </button>
           )}
@@ -159,12 +163,11 @@ export function JobCard({
           {isPaused && (
             <button
               type="button"
-              className="btn btn-accent-soft btn-sm"
+              className="btn btn-secondary btn-sm"
               onClick={() => onResume(job.id)}
               disabled={Boolean(busyAction)}
               aria-label="Resume download"
             >
-              <IconPlay size={14} />
               Resume
             </button>
           )}
@@ -172,12 +175,11 @@ export function JobCard({
           {(isActive || isPaused) && (
             <button
               type="button"
-              className="btn btn-danger btn-sm"
+              className="btn btn-text btn-sm"
               onClick={() => onCancel(job.id)}
               disabled={Boolean(busyAction)}
               aria-label="Cancel download"
             >
-              <IconX size={14} />
               Cancel
             </button>
           )}
@@ -185,7 +187,7 @@ export function JobCard({
           {!isActive && (
             <button
               type="button"
-              className="btn btn-ghost btn-sm btn-icon"
+              className="icon-btn"
               onClick={() => onDelete(job.id)}
               disabled={Boolean(busyAction)}
               aria-label="Delete job from queue"
@@ -198,26 +200,13 @@ export function JobCard({
       </div>
 
       {errorInfo && (
-        <div
-          style={{
-            padding: '0.55rem 0.72rem',
-            borderRadius: '8px',
-            background: 'var(--rose-soft)',
-            border: '1px solid rgba(244, 63, 94, 0.25)',
-            fontSize: '0.78rem',
-            color: '#fecdd3',
-          }}
-        >
-          <strong>{errorInfo.title}</strong>
-          {jobErr?.code && (
-            <span className="mono" style={{ opacity: 0.8, marginLeft: 6 }}>
-              [{jobErr.code}]
-            </span>
-          )}
-          <div style={{ marginTop: 2, opacity: 0.9 }}>{errorInfo.description}</div>
-          {errorInfo.hint && (
-            <div style={{ marginTop: 2, color: '#fda4af' }}>{errorInfo.hint}</div>
-          )}
+        <div className="job-error-strip">
+          <div className="job-error-heading">
+            <strong>{errorInfo.title}</strong>
+            {jobErr?.code && <span className="mono notice-code">{jobErr.code}</span>}
+          </div>
+          <p className="job-error-desc">{errorInfo.description}</p>
+          {errorInfo.hint && <p className="job-error-hint">{errorInfo.hint}</p>}
         </div>
       )}
     </article>

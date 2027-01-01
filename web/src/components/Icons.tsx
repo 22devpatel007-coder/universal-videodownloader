@@ -19,6 +19,30 @@ function base(size = 18, props: IconProps = {}) {
   };
 }
 
+export const BrandMark = (p: IconProps) => {
+  const { size = 24, ...rest } = p;
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      {...rest}
+    >
+      <path d="M12 4.5v10" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" />
+      <path
+        d="M7.5 10.5 12 15l4.5-4.5"
+        stroke="#ffffff"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M6 19h12" stroke="#a3a3a3" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+};
+
 export const IconDownload = (p: IconProps) => (
   <svg {...base(p.size, p)}>
     <path d="M12 3v12" />

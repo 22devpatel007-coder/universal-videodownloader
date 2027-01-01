@@ -489,11 +489,8 @@ export function App() {
 
       <main className="main-content">
         <div className="hero">
-          <h1 className="hero-title">Save public media, cleanly.</h1>
-          <p className="hero-subtitle">
-            Ad-free, private, installable PWA for authorized non-DRM videos, audio, playlists, and
-            direct links — powered by your local companion or self-hosted server.
-          </p>
+          <h1 className="hero-title">Download media.</h1>
+          <p className="hero-subtitle">MP4 · MKV · AV1 · Direct</p>
         </div>
 
         <CompanionBanner

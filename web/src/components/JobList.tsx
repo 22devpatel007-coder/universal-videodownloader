@@ -1,5 +1,4 @@
 import { isJobStatusActive, type JobRecord } from '../api/types';
-import { IconRefresh } from './Icons';
 import { JobCard } from './JobCard';
 
 interface JobListProps {
@@ -28,31 +27,30 @@ export function JobList({
   return (
     <section className="jobs-section" aria-label="Download queue">
       <div className="jobs-header">
-        <h2 className="jobs-title">
-          Downloads Queue
+        <div className="jobs-title-group">
+          <h2 className="jobs-title">Downloads</h2>
           {jobs.length > 0 && (
-            <span className="badge tabular">
+            <span className="jobs-count tabular">
               {activeCount > 0 ? `${activeCount} active · ` : ''}
               {jobs.length} total
             </span>
           )}
-        </h2>
+        </div>
 
         <button
           type="button"
-          className="btn btn-ghost btn-sm"
+          className="btn btn-text btn-sm"
           onClick={onRefresh}
           aria-label="Refresh download queue"
         >
-          <IconRefresh size={14} />
           Refresh
         </button>
       </div>
 
       {jobs.length === 0 ? (
-        <div className="glass-panel empty-state">
-          No downloads queued yet. Paste a public video, playlist, or direct media link above to get
-          started.
+        <div className="empty-state">
+          <p className="empty-state-title">No downloads</p>
+          <p className="empty-state-hint">Paste a link above.</p>
         </div>
       ) : (
         <div className="jobs-list">

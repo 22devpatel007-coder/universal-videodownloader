@@ -29,7 +29,7 @@ import { checkHealth, createJob, getDownloadTicket, pairWithCode } from './lib/a
 
 const SNIFFER_ORIGINS = ['https://*/*', 'http://*/*'];
 const SNIFFER_FILTER = { urls: ['http://*/*', 'https://*/*'] };
-const BADGE_COLOR = '#0f766e';
+const BADGE_COLOR = '#181818';
 
 const MENU_IDS = Object.freeze({
   PAGE: 'uvd-send-page',
@@ -262,7 +262,10 @@ async function handleContextMenuAction(info, tab) {
       if (jobRes.jobId && Number.isInteger(tab?.id)) {
         try {
           await chrome.action.setBadgeText({ tabId: tab.id, text: 'OK' });
-          await chrome.action.setBadgeBackgroundColor({ tabId: tab.id, color: '#14b8a6' });
+          await chrome.action.setBadgeBackgroundColor({ tabId: tab.id, color: BADGE_COLOR });
+          if (typeof chrome.action.setBadgeTextColor === 'function') {
+            await chrome.action.setBadgeTextColor({ tabId: tab.id, color: '#ffffff' });
+          }
         } catch {
           // ignore
         }

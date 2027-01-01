@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { DEFAULT_LOCAL_URL, exchangePairingCode, getCapabilities, getHealth } from '../api/client';
 import type { BackendConfig, BackendMode, CapabilitiesResponse, HealthResponse } from '../api/types';
-import { IconCheck, IconCookie, IconKey, IconRefresh, IconX } from './Icons';
+import { IconX } from './Icons';
 
 interface SettingsModalProps {
   config: BackendConfig;
@@ -35,13 +35,36 @@ export function SettingsModal({
     health?: HealthResponse;
   } | null>(null);
 
+  const initialFocusRef = useRef<HTMLInputElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    initialFocusRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseRef.current();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      previouslyFocused?.focus();
+    };
+  }, []);
+
   const handleModeChange = (nextMode: BackendMode) => {
     setMode(nextMode);
     setTestResult(null);
     if (nextMode === 'local') {
       setBaseUrl(DEFAULT_LOCAL_URL);
     } else if (nextMode === 'cloud') {
-      // Cloud mode uses same-origin or configured proxy URL; keep empty for relative /api
       setBaseUrl('');
     }
   };
@@ -95,7 +118,7 @@ export function SettingsModal({
       setPairCode('');
       setTestResult({
         ok: true,
-        message: 'Paired successfully! Companion token loaded into memory.',
+        message: 'Paired. Companion token loaded into memory.',
       });
     } catch (err) {
       setTestResult({
@@ -127,14 +150,14 @@ export function SettingsModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <form className="modal-panel" onSubmit={handleSave}>
+      <form className="modal-panel" onSubmit={handleSave} noValidate>
         <div className="modal-header">
           <h2 id="settings-modal-title" className="modal-title">
-            Connection &amp; Privacy Settings
+            Settings
           </h2>
           <button
             type="button"
-            className="btn btn-ghost btn-sm btn-icon"
+            className="icon-btn"
             onClick={onClose}
             aria-label="Close settings"
           >
@@ -143,83 +166,86 @@ export function SettingsModal({
         </div>
 
         <div className="modal-body">
-          {/* Backend Mode */}
-          <div>
-            <span className="section-label">Backend Mode</span>
-            <div className="radio-cards">
-              <label className={`radio-card ${mode === 'local' ? 'active' : ''}`}>
+          {/* Backend Mode — borderless tonal list rows */}
+          <div className="settings-section">
+            <span className="field-label">Backend Mode</span>
+            <div className="mode-list">
+              <label className={`mode-row ${mode === 'local' ? 'active' : ''}`}>
                 <input
                   type="radio"
                   name="backend-mode"
                   checked={mode === 'local'}
                   onChange={() => handleModeChange('local')}
                 />
-                <div>
-                  <div className="radio-card-title">Local Companion</div>
-                  <div className="radio-card-desc">127.0.0.1:8787 · Full speed &amp; cookies</div>
+                <div className="mode-row-copy">
+                  <div className="mode-row-title">Local Companion</div>
+                  <div className="mode-row-desc">127.0.0.1:8787 · Full speed &amp; cookies</div>
                 </div>
               </label>
 
-              <label className={`radio-card ${mode === 'cloud' ? 'active' : ''}`}>
+              <label className={`mode-row ${mode === 'cloud' ? 'active' : ''}`}>
                 <input
                   type="radio"
                   name="backend-mode"
                   checked={mode === 'cloud'}
                   onChange={() => handleModeChange('cloud')}
                 />
-                <div>
-                  <div className="radio-card-title">Cloud Demo</div>
-                  <div className="radio-card-desc">Public links only · Cookies disabled</div>
+                <div className="mode-row-copy">
+                  <div className="mode-row-title">Cloud Demo</div>
+                  <div className="mode-row-desc">Public links only · Cookies disabled</div>
                 </div>
               </label>
 
-              <label className={`radio-card ${mode === 'custom' ? 'active' : ''}`}>
+              <label className={`mode-row ${mode === 'custom' ? 'active' : ''}`}>
                 <input
                   type="radio"
                   name="backend-mode"
                   checked={mode === 'custom'}
                   onChange={() => handleModeChange('custom')}
                 />
-                <div>
-                  <div className="radio-card-title">Custom Server</div>
-                  <div className="radio-card-desc">Your self-hosted VPS or Docker URL</div>
+                <div className="mode-row-copy">
+                  <div className="mode-row-title">Custom Server</div>
+                  <div className="mode-row-desc">Self-hosted VPS or Docker URL</div>
                 </div>
               </label>
             </div>
           </div>
 
           {/* Backend URL */}
-          <div className="field-group">
+          <div className="underline-field">
             <label htmlFor="settings-backend-url" className="field-label">
               Backend URL
             </label>
             <input
+              ref={initialFocusRef}
               id="settings-backend-url"
-              type="text"
-              className="field-input mono"
+              type="url"
+              inputMode="url"
+              spellCheck={false}
+              className="tonal-input mono"
               placeholder={mode === 'cloud' ? '/ (same-origin proxy)' : 'http://127.0.0.1:8787'}
               value={baseUrl}
               onChange={(e) => setBaseUrl(e.target.value)}
             />
             <span className="field-hint">
-              Leave blank in Cloud Demo or Vite dev mode to use the same-origin <code className="mono">/api</code> proxy.
+              Leave blank in Cloud Demo to use the same-origin <code className="mono">/api</code>{' '}
+              proxy.
             </span>
           </div>
 
           <div className="settings-divider" />
 
-          {/* Pairing Code Exchange + Manual Token */}
-          <div className="field-group">
+          {/* Pairing Code Exchange */}
+          <div className="underline-field">
             <label htmlFor="settings-pair-code" className="field-label">
-              <IconKey size={13} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
-              6-Digit Pairing Code (<code className="mono">POST /api/pair</code>)
+              6-Digit Pairing Code
             </label>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div className="pair-input-row">
               <input
                 id="settings-pair-code"
                 type="text"
                 inputMode="numeric"
-                className="field-input mono"
+                className="tonal-input mono tabular"
                 placeholder="e.g. 482910"
                 value={pairCode}
                 onChange={(e) => setPairCode(e.target.value)}
@@ -235,15 +261,15 @@ export function SettingsModal({
             </div>
           </div>
 
-          <div className="field-group">
+          <div className="underline-field">
             <label htmlFor="settings-token" className="field-label">
-              Companion Token (sent via <code className="mono">X-Companion-Token</code> header)
+              Companion Token
             </label>
             <input
               id="settings-token"
               type="password"
-              className="field-input mono"
-              placeholder="Optional manual bearer/companion token"
+              className="tonal-input mono"
+              placeholder="Optional X-Companion-Token value"
               value={token}
               onChange={(e) => setToken(e.target.value)}
               autoComplete="off"
@@ -254,12 +280,12 @@ export function SettingsModal({
                 checked={rememberToken}
                 onChange={(e) => setRememberToken(e.target.checked)}
               />
-              <span>Remember token on this browser (off by default — stays in memory only)</span>
+              <span>Remember token on this browser (in memory only when off)</span>
             </label>
           </div>
 
           {/* Connection Test */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          <div className="connection-test-group">
             <div>
               <button
                 type="button"
@@ -267,86 +293,62 @@ export function SettingsModal({
                 onClick={() => void handleTestConnection()}
                 disabled={testing}
               >
-                <IconRefresh size={14} />
-                {testing ? 'Testing Connection…' : 'Test Connection'}
+                {testing ? 'Testing…' : 'Test Connection'}
               </button>
             </div>
             {testResult && (
-              <div
+              <p
                 role="status"
-                style={{
-                  padding: '0.55rem 0.75rem',
-                  borderRadius: 8,
-                  fontSize: '0.8rem',
-                  border: `1px solid ${
-                    testResult.ok ? 'rgba(16,185,129,0.34)' : 'rgba(244,63,94,0.34)'
-                  }`,
-                  background: testResult.ok ? 'var(--emerald-soft)' : 'var(--rose-soft)',
-                  color: testResult.ok ? '#a7f3d0' : '#fecdd3',
-                }}
+                className={`test-result ${testResult.ok ? 'test-result-ok' : 'test-result-err'}`}
               >
-                {testResult.ok && (
-                  <IconCheck size={14} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
-                )}
                 {testResult.message}
-              </div>
+              </p>
             )}
           </div>
 
           <div className="settings-divider" />
 
           {/* Local-Only Cookies */}
-          <div className="field-group">
+          <div className="underline-field">
             <label htmlFor="settings-cookies" className="field-label">
-              <IconCookie size={13} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
-              Default Cookies (Netscape <code className="mono">cookies.txt</code>)
+              Default Cookies
             </label>
             {cookiesAllowed ? (
               <>
-                <div className="warning-box">
-                  <strong>Security warning:</strong> Session cookies grant access to your personal
-                  accounts. Only use them with your own loopback Local Companion — they are never
-                  saved to browser localStorage or sent to Cloud Demo servers.
-                </div>
+                <p className="field-hint">
+                  Session cookies grant account access. Sent only to your Local Companion and never
+                  saved to browser storage.
+                </p>
                 <textarea
                   id="settings-cookies"
-                  className="field-textarea"
-                  placeholder="Paste Netscape cookies.txt content (kept in memory only)…"
+                  className="tonal-textarea"
+                  placeholder="Paste Netscape cookies.txt content (memory only)…"
                   value={cookies}
                   onChange={(e) => setCookies(e.target.value)}
                 />
               </>
             ) : (
-              <div className="warning-box">
-                Cookies are disabled in Cloud Demo mode or by the server’s capabilities policy.
-              </div>
+              <p className="field-hint">
+                Cookies are disabled in Cloud Demo mode or by server policy.
+              </p>
             )}
           </div>
 
-          {/* Chrome Extension Quick Guide */}
-          <div
-            style={{
-              padding: '0.75rem 0.9rem',
-              borderRadius: 'var(--radius-sm)',
-              border: '1px solid var(--border-subtle)',
-              background: 'rgba(8, 13, 25, 0.5)',
-              fontSize: '0.8rem',
-              color: 'var(--text-secondary)',
-            }}
-          >
-            <strong style={{ color: 'var(--text-primary)' }}>Chrome Extension Companion Handoff</strong>
-            <p style={{ margin: '0.3rem 0 0', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-              Load the unpacked MV3 extension from <code className="mono">extension/</code> in{' '}
-              <code className="mono">chrome://extensions</code> (Developer Mode). Clicking the
-              extension icon opens this PWA with{' '}
-              <code className="mono">#url=&lt;encoded&gt;&amp;source=extension</code>, which is
-              immediately read and cleared from the address bar.
+          <div className="settings-divider" />
+
+          {/* Extension note */}
+          <div className="extension-note">
+            <p className="field-label">Browser Extension</p>
+            <p className="field-hint">
+              Load <code className="mono">extension/</code> unpacked in{' '}
+              <code className="mono">chrome://extensions</code>. The icon opens this app with the
+              tab URL and immediately clears it from the address bar.
             </p>
           </div>
         </div>
 
         <div className="modal-footer">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
+          <button type="button" className="btn btn-text btn-sm" onClick={onClose}>
             Cancel
           </button>
           <button type="submit" id="save-settings-btn" className="btn btn-primary btn-sm">

@@ -1,5 +1,5 @@
 import type { BackendMode } from '../api/types';
-import { IconDownload, IconSettings } from './Icons';
+import { BrandMark, IconSettings } from './Icons';
 import { InstallButton } from './InstallButton';
 
 interface HeaderProps {
@@ -9,52 +9,46 @@ interface HeaderProps {
 }
 
 export function Header({ mode, connectionState, onOpenSettings }: HeaderProps) {
-  let badgeClass = 'offline';
-  let badgeLabel = 'Offline';
+  let stateClass = 'offline';
+  let stateLabel = 'Offline';
 
   if (connectionState === 'connected') {
     if (mode === 'local') {
-      badgeClass = 'local';
-      badgeLabel = 'Local Companion';
+      stateClass = 'local';
+      stateLabel = 'Local';
     } else if (mode === 'cloud') {
-      badgeClass = 'cloud';
-      badgeLabel = 'Cloud Demo';
+      stateClass = 'cloud';
+      stateLabel = 'Cloud';
     } else {
-      badgeClass = 'custom';
-      badgeLabel = 'Custom Server';
+      stateClass = 'paired';
+      stateLabel = 'Paired';
     }
   } else if (connectionState === 'unpaired') {
-    badgeClass = 'offline';
-    badgeLabel = 'Pairing Needed';
+    stateClass = 'pending';
+    stateLabel = 'Setup';
   } else if (connectionState === 'idle') {
-    badgeClass = mode === 'local' ? 'local' : mode === 'cloud' ? 'cloud' : 'custom';
-    badgeLabel =
-      mode === 'local' ? 'Local (Ready)' : mode === 'cloud' ? 'Cloud Demo' : 'Custom Server';
+    stateClass = mode === 'local' ? 'local' : mode === 'cloud' ? 'cloud' : 'pending';
+    stateLabel = mode === 'local' ? 'Local' : mode === 'cloud' ? 'Cloud' : 'Setup';
   }
 
   return (
     <header className="app-header">
       <div className="header-inner">
         <a href="/" className="brand" aria-label="Universal Video Downloader Home">
-          <div className="brand-mark">
-            <IconDownload size={19} />
-          </div>
-          <div className="brand-text">
-            <span className="brand-name">Universal Video Downloader</span>
-            <span className="brand-sub">Private · Ad-Free · Non-DRM</span>
-          </div>
+          <BrandMark size={22} className="brand-mark-svg" />
+          <span className="brand-name">Universal Video Downloader</span>
         </a>
 
         <div className="header-actions">
           <button
             type="button"
-            className={`status-badge ${badgeClass}`}
+            className={`status-inline ${stateClass}`}
             onClick={onOpenSettings}
             title="Configure backend connection"
-            aria-label={`Connection status: ${badgeLabel}. Click to open settings.`}
+            aria-label={`Connection status: ${stateLabel}. Click to open settings.`}
           >
             <span className="status-dot" aria-hidden="true" />
-            <span>{badgeLabel}</span>
+            <span>{stateLabel}</span>
           </button>
 
           <InstallButton />
@@ -62,12 +56,12 @@ export function Header({ mode, connectionState, onOpenSettings }: HeaderProps) {
           <button
             type="button"
             id="open-settings-btn"
-            className="btn btn-secondary btn-sm btn-icon"
+            className="icon-btn"
             onClick={onOpenSettings}
             aria-label="Open settings"
             title="Settings"
           >
-            <IconSettings size={17} />
+            <IconSettings size={18} />
           </button>
         </div>
       </div>
